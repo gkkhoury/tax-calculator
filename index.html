@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Australian Income Tax Calculator 2025–26</title>
+  <style>
+    :root {
+      --bg:       #0a0a0a;
+      --surface:  #141414;
+      --surface2: #1c1c1c;
+      --surface3: #242424;
+      --border:   #2a2a2a;
+      --border2:  #333;
+      --text:     #f0f0f0;
+      --text2:    #a0a0a0;
+      --text3:    #606060;
+      --accent:   #e0e0e0;
+      --red:      #f87171;
+      --orange:   #fb923c;
+      --amber:    #fbbf24;
+      --green:    #4ade80;
+      --purple:   #c084fc;
+      --rose:     #fb7185;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 36px 16px 60px;
+    }
+
+    .container { width: 100%; max-width: 720px; margin: 0 auto; }
+
+    /* ── Header ───────────────────────────────────────── */
+    header { text-align: center; margin-bottom: 28px; }
+    header .flag { font-size: 40px; display: block; margin-bottom: 8px; }
+    header h1 { font-size: 26px; font-weight: 800; color: var(--text); letter-spacing: -0.03em; }
+    header p { font-size: 14px; color: var(--text2); margin-top: 3px; }
+
+    /* ── Card ─────────────────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 26px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--text3);
+      margin-bottom: 18px;
+    }
+
+    /* ── Form fields ──────────────────────────────────── */
+    .field { margin-bottom: 18px; }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text2);
+      margin-bottom: 6px;
+    }
+
+    .input-wrap { position: relative; }
+    .input-wrap .prefix {
+      position: absolute; left: 13px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--text3); font-size: 15px; pointer-events: none;
+    }
+    .input-wrap input {
+      width: 100%; padding: 11px 13px 11px 26px;
+      border: 1px solid var(--border2); border-radius: 10px;
+      font-size: 16px; color: var(--text); outline: none;
+      transition: border-color .15s, box-shadow .15s;
+      background: var(--surface2);
+    }
+    .input-wrap input:focus {
+      border-color: #666;
+      box-shadow: 0 0 0 3px rgba(255,255,255,.06);
+    }
+    /* Remove number spinners */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
+
+    /* Slider */
+    .slider-wrap { margin-top: 10px; }
+    input[type=range] {
+      width: 100%; height: 5px;
+      -webkit-appearance: none; appearance: none;
+      background: var(--border2); border-radius: 999px; outline: none;
+      cursor: pointer;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 20px; height: 20px;
+      border-radius: 50%; background: var(--text);
+      box-shadow: 0 0 0 3px rgba(255,255,255,.15);
+      cursor: pointer; transition: box-shadow .15s;
+    }
+    input[type=range]::-webkit-slider-thumb:hover { box-shadow: 0 0 0 5px rgba(255,255,255,.2); }
+    .slider-labels {
+      display: flex; justify-content: space-between;
+      font-size: 11px; color: var(--text3); margin-top: 4px;
+    }
+
+    /* Select */
+    select {
+      width: 100%; padding: 11px 36px 11px 13px;
+      border: 1px solid var(--border2); border-radius: 10px;
+      font-size: 14px; color: var(--text);
+      background: var(--surface2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 12px center;
+      -webkit-appearance: none; appearance: none;
+      outline: none; cursor: pointer; transition: border-color .15s;
+    }
+    select:focus { border-color: #666; box-shadow: 0 0 0 3px rgba(255,255,255,.06); }
+    select option { background: var(--surface2); }
+
+    /* Two-column grid */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 480px) { .two-col { grid-template-columns: 1fr; } }
+
+    /* Toggle */
+    .toggle-section { border-top: 1px solid var(--border); padding-top: 18px; margin-top: 6px; }
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 0;
+    }
+    .toggle-row + .toggle-row { border-top: 1px solid var(--border); }
+    .toggle-info .toggle-label { display: block; font-size: 13px; font-weight: 600; color: var(--text2); }
+    .toggle-info .toggle-sub  { display: block; font-size: 12px; color: var(--text3); margin-top: 1px; }
+
+    .toggle { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle-knob {
+      position: absolute; inset: 0;
+      background: var(--surface3); border: 1px solid var(--border2); border-radius: 999px; cursor: pointer;
+      transition: background .2s, border-color .2s;
+    }
+    .toggle-knob::before {
+      content: ""; position: absolute;
+      width: 18px; height: 18px; top: 2px; left: 2px;
+      background: var(--text3); border-radius: 50%;
+      transition: transform .2s, background .2s;
+    }
+    .toggle input:checked + .toggle-knob { background: var(--surface3); border-color: var(--text2); }
+    .toggle input:checked + .toggle-knob::before { transform: translateX(20px); background: var(--text); }
+
+    /* Collapsible extra */
+    .collapsible { overflow: hidden; max-height: 0; transition: max-height .3s ease; }
+    .collapsible.open { max-height: 120px; }
+
+    /* Warning banner */
+    .banner {
+      border-radius: 10px; padding: 10px 14px;
+      font-size: 13px; display: flex; align-items: flex-start; gap: 8px;
+      margin-top: 14px; display: none;
+    }
+    .banner.warn { background: #1f1500; border: 1px solid #5c3c00; color: var(--amber); }
+
+    /* ── Summary card ─────────────────────────────────── */
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 18px; padding: 28px 28px 22px;
+      color: var(--text); margin-bottom: 14px;
+    }
+    .summary-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; }
+    .summary-label { font-size: 12px; color: var(--text3); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 4px; }
+    .summary-amount { font-size: 48px; font-weight: 800; letter-spacing: -.03em; line-height: 1; color: var(--text); }
+    .summary-sub { font-size: 13px; color: var(--text2); margin-top: 6px; }
+    .freq-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+    .freq-tab {
+      padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border2);
+      font-size: 12px; font-weight: 600; color: var(--text3);
+      cursor: pointer; background: transparent; transition: all .15s;
+    }
+    .freq-tab.active { background: var(--surface3); border-color: var(--text3); color: var(--text); }
+    .freq-tab:hover:not(.active) { border-color: #555; color: var(--text2); }
+
+    /* Summary strip */
+    .summary-strip { display: flex; gap: 0; margin-top: 20px; border-top: 1px solid var(--border); padding-top: 16px; }
+    .strip-item { flex: 1; text-align: center; }
+    .strip-item + .strip-item { border-left: 1px solid var(--border); }
+    .strip-item .s-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 3px; }
+    .strip-item .s-val { font-size: 16px; font-weight: 700; color: var(--text2); }
+
+    /* ── Breakdown card ───────────────────────────────── */
+    .breakdown-grid { display: grid; grid-template-columns: 200px 1fr; gap: 24px; align-items: start; }
+    @media (max-width: 540px) { .breakdown-grid { grid-template-columns: 1fr; } }
+
+    /* Donut chart */
+    .donut-wrap { display: flex; flex-direction: column; align-items: center; }
+    .donut-wrap svg { width: 160px; height: 160px; overflow: visible; }
+    .donut-legend { width: 100%; margin-top: 14px; }
+    .legend-item {
+      display: flex; align-items: center; gap: 7px; margin-bottom: 7px;
+      font-size: 12px; color: var(--text2);
+    }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    /* Breakdown rows */
+    .breakdown-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px;
+    }
+    .breakdown-row:last-child { border-bottom: none; }
+    .br-label { color: var(--text2); display: flex; align-items: center; gap: 5px; }
+    .br-label .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .br-val { font-weight: 600; color: var(--text); }
+    .br-val.negative { color: var(--red); }
+    .br-val.positive { color: var(--green); }
+    .br-val.neutral { color: var(--text); }
+    .br-val.purple { color: var(--purple); }
+    .breakdown-divider {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 0 0; border-top: 2px solid var(--border2);
+      margin-top: 6px; font-size: 15px; font-weight: 700;
+    }
+    .tag {
+      display: inline-block; font-size: 10px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .06em;
+      padding: 2px 7px; border-radius: 999px; margin-left: 6px;
+    }
+    .tag.div293 { background: #3b0f0f; color: var(--red); }
+    .tag.hecs   { background: #2a1a40; color: var(--purple); }
+    .tag.mls    { background: #2a1a00; color: var(--amber); }
+
+    /* ── Super card ───────────────────────────────────── */
+    .super-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 480px) { .super-grid { grid-template-columns: 1fr; } }
+
+    .super-item {
+      background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+    }
+    .super-item .si-label { font-size: 12px; color: var(--text3); margin-bottom: 3px; }
+    .super-item .si-val   { font-size: 20px; font-weight: 700; color: var(--text); }
+
+    /* Concessional cap bar */
+    .cap-bar-wrap { margin-top: 12px; }
+    .cap-bar-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--text3); margin-bottom: 6px; }
+    .cap-bar-bg { height: 6px; background: var(--surface3); border-radius: 999px; overflow: hidden; }
+    .cap-bar-fill { height: 100%; background: var(--text2); border-radius: 999px; transition: width .4s ease; }
+    .cap-bar-fill.over { background: var(--red); }
+
+    /* ── Rate pills ───────────────────────────────────── */
+    .rate-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 480px) { .rate-pills { grid-template-columns: 1fr 1fr; } }
+    .rate-pill { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 16px 14px; text-align: center; }
+    .rate-pill .rp-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 4px; }
+    .rate-pill .rp-val   { font-size: 24px; font-weight: 800; color: var(--text); }
+
+    /* ── Threshold alerts ─────────────────────────────── */
+    .threshold-alerts { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .alert {
+      border-radius: 10px; padding: 10px 14px; font-size: 13px;
+      display: flex; align-items: flex-start; gap: 8px;
+    }
+    .alert.blue   { background: #0d1a2e; border: 1px solid #1e3a5f; color: #7cb4f0; }
+    .alert.orange { background: #1f1000; border: 1px solid #5c3000; color: var(--orange); }
+    .alert.purple { background: #180d2e; border: 1px solid #3b1f5c; color: var(--purple); }
+    .alert.red    { background: #1f0505; border: 1px solid #5c1010; color: var(--red); }
+    .alert-icon   { font-size: 15px; flex-shrink: 0; line-height: 1.3; }
+
+    /* ── Footnote ─────────────────────────────────────── */
+    .footnote { font-size: 12px; color: var(--text3); text-align: center; margin-top: 8px; line-height: 1.7; }
+
+    /* Hidden */
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ── Header ─────────────────────────────────────── -->
+  <header>
+    <span class="flag">🇦🇺</span>
+    <h1>Australian Income Tax Calculator</h1>
+    <p>2025–26 Financial Year · ATO Rates</p>
+  </header>
+
+  <!-- ── Input Card ─────────────────────────────────── -->
+  <div class="card">
+    <div class="card-title">Your Details</div>
+
+    <!-- Base salary -->
+    <div class="field">
+      <label for="income">Annual Base Salary</label>
+      <div class="input-wrap">
+        <span class="prefix">$</span>
+        <input type="text" inputmode="numeric" id="income" placeholder="0">
+      </div>
+    </div>
+
+    <!-- Bonus + % slider -->
+    <div class="field">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;">
+        <label for="bonusPct" style="margin-bottom:0;">Bonus <span style="font-weight:400;color:var(--text3)">(% of salary, subject to SGC)</span></label>
+        <span id="bonusDollarDisplay" style="font-size:13px;font-weight:600;color:var(--text2);">$0</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <input type="range" id="bonusSlider" min="0" max="100" step="1" value="0" style="flex:1;">
+        <div class="input-wrap" style="width:80px;flex-shrink:0;">
+          <input type="number" id="bonusPct" placeholder="0" min="0" max="100" style="padding-left:13px;padding-right:28px;text-align:right;">
+          <span style="position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:13px;pointer-events:none;">%</span>
+        </div>
+      </div>
+      <div class="slider-labels">
+        <span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
+      </div>
+    </div>
+
+    <!-- Other income -->
+    <div class="field">
+      <label for="otherIncome">Other Income <span style="font-weight:400;color:var(--text3)">(investment, rental, etc. — not subject to SGC)</span></label>
+      <div class="input-wrap">
+        <span class="prefix">$</span>
+        <input type="text" inputmode="numeric" id="otherIncome" placeholder="0">
+      </div>
+    </div>
+
+    <!-- Salary sacrifice -->
+    <div class="field">
+      <label for="salarySacrifice">Salary Sacrifice to Super (p.a.) <span style="font-weight:400;color:var(--text3)">(optional)</span></label>
+      <div class="input-wrap">
+        <span class="prefix">$</span>
+        <input type="text" inputmode="numeric" id="salarySacrifice" placeholder="0">
+      </div>
+    </div>
+
+    <!-- Two columns -->
+    <div class="two-col">
+      <div class="field" style="margin-bottom:0;">
+        <label for="residency">Residency Status</label>
+        <select id="residency">
+          <option value="resident">Australian Resident</option>
+          <option value="nonresident">Non-Resident</option>
+          <option value="whm">Working Holiday Maker</option>
+        </select>
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label for="frequency">Display Per</label>
+        <select id="frequency">
+          <option value="annual">Year</option>
+          <option value="monthly">Month</option>
+          <option value="fortnightly">Fortnight</option>
+          <option value="weekly">Week</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Toggles -->
+    <div class="toggle-section">
+      <!-- Super inclusive -->
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <span class="toggle-label">Salary Inclusive of Super</span>
+          <span class="toggle-sub">Entered salary is a total package (base = salary ÷ 1.12)</span>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="superInclusiveToggle">
+          <span class="toggle-knob"></span>
+        </label>
+      </div>
+
+      <!-- HECS -->
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <span class="toggle-label">HECS / HELP Debt</span>
+          <span class="toggle-sub">Compulsory repayment based on income</span>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="hecsToggle">
+          <span class="toggle-knob"></span>
+        </label>
+      </div>
+      <div class="collapsible" id="hecsExtra">
+        <div class="field" style="margin: 12px 0 4px;">
+          <label for="hecsBalance">Outstanding HECS Balance <span style="font-weight:400;color:var(--slate-400)">(optional)</span></label>
+          <div class="input-wrap">
+            <span class="prefix">$</span>
+            <input type="text" inputmode="numeric" id="hecsBalance" placeholder="e.g. 25,000">
+          </div>
+        </div>
+      </div>
+
+      <!-- MLS -->
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <span class="toggle-label">No Private Hospital Cover</span>
+          <span class="toggle-sub">MLS applies if income &gt; $101,000 (2025–26)</span>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="mlsToggle">
+          <span class="toggle-knob"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Cap warning -->
+    <div class="banner warn" id="capWarning">
+      ⚠️ Your concessional super contributions may exceed the $30,000 annual cap. Excess contributions are taxed at your marginal rate (less a 15% offset).
+    </div>
+  </div>
+
+  <!-- ── Threshold Alerts ────────────────────────────── -->
+  <div class="threshold-alerts" id="alerts"></div>
+
+  <!-- ── Results ────────────────────────────────────── -->
+  <div id="results" class="hidden">
+
+    <!-- Summary -->
+    <div class="summary-card">
+      <div class="summary-top">
+        <div>
+          <div class="summary-label">Take-Home Pay</div>
+          <div class="summary-amount" id="r-takeHome">$0</div>
+          <div class="summary-sub" id="r-takeHomeSub"></div>
+        </div>
+        <div class="freq-tabs">
+          <button class="freq-tab active" data-freq="annual">Annual</button>
+          <button class="freq-tab" data-freq="monthly">Monthly</button>
+          <button class="freq-tab" data-freq="fortnightly">Fortnightly</button>
+          <button class="freq-tab" data-freq="weekly">Weekly</button>
+        </div>
+      </div>
+      <div class="summary-strip">
+        <div class="strip-item">
+          <div class="s-label">Gross Income</div>
+          <div class="s-val" id="r-gross">$0</div>
+        </div>
+        <div class="strip-item">
+          <div class="s-label">Total Tax</div>
+          <div class="s-val" id="r-totalTax">$0</div>
+        </div>
+        <div class="strip-item">
+          <div class="s-label">Effective Rate</div>
+          <div class="s-val" id="r-effectiveSummary">0%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Breakdown -->
+    <div class="card">
+      <div class="card-title">Tax Breakdown</div>
+      <div class="breakdown-grid">
+
+        <!-- Donut -->
+        <div class="donut-wrap">
+          <svg viewBox="0 0 200 200" id="donutSvg"></svg>
+          <div class="donut-legend" id="donutLegend"></div>
+        </div>
+
+        <!-- Rows -->
+        <div>
+          <div class="breakdown-row">
+            <span class="br-label" id="r-salaryLabel">Base Salary</span>
+            <span class="br-val" id="r-salary"></span>
+          </div>
+          <div class="breakdown-row" id="bonusRow">
+            <span class="br-label">Bonus <span class="tag" style="background:#1a1a0d;color:#fbbf24;font-size:9px;">SGC</span></span>
+            <span class="br-val" id="r-bonus"></span>
+          </div>
+          <div class="breakdown-row" id="otherIncomeRow">
+            <span class="br-label">Other Income</span>
+            <span class="br-val" id="r-otherIncome"></span>
+          </div>
+          <div class="breakdown-row" id="ssRow">
+            <span class="br-label">Salary Sacrifice <span class="tag" style="background:#0d2b1a;color:#4ade80">−Tax</span></span>
+            <span class="br-val positive" id="r-ss"></span>
+          </div>
+          <div class="breakdown-row" style="font-weight:600;">
+            <span class="br-label">Taxable Income</span>
+            <span class="br-val neutral" id="r-taxable"></span>
+          </div>
+          <div class="breakdown-row">
+            <span class="br-label"><span class="dot" style="background:var(--red)"></span>Income Tax</span>
+            <span class="br-val negative" id="r-incomeTax"></span>
+          </div>
+          <div class="breakdown-row" id="litoRow">
+            <span class="br-label"><span class="dot" style="background:var(--green)"></span>Low Income Tax Offset</span>
+            <span class="br-val positive" id="r-lito"></span>
+          </div>
+          <div class="breakdown-row" id="medicareRow">
+            <span class="br-label"><span class="dot" style="background:var(--orange)"></span>Medicare Levy (2%)</span>
+            <span class="br-val negative" id="r-medicare"></span>
+          </div>
+          <div class="breakdown-row hidden" id="mlsRow">
+            <span class="br-label"><span class="dot" style="background:var(--amber)"></span>Medicare Levy Surcharge <span class="tag mls">MLS</span></span>
+            <span class="br-val negative" id="r-mls"></span>
+          </div>
+          <div class="breakdown-row hidden" id="hecsRow">
+            <span class="br-label"><span class="dot" style="background:var(--purple)"></span>HECS/HELP Repayment <span class="tag hecs">HELP</span></span>
+            <span class="br-val purple" id="r-hecs"></span>
+          </div>
+          <div class="breakdown-row hidden" id="div293Row">
+            <span class="br-label"><span class="dot" style="background:var(--rose)"></span>Division 293 Tax <span class="tag div293">Div 293</span></span>
+            <span class="br-val negative" id="r-div293"></span>
+          </div>
+          <div class="breakdown-divider">
+            <span>Net Income (After Tax)</span>
+            <span id="r-net" style="color:var(--text)"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Superannuation -->
+    <div class="card">
+      <div class="card-title">Superannuation</div>
+      <div class="super-grid">
+        <div class="super-item">
+          <div class="si-label">Employer SGC (12%)</div>
+          <div class="si-val" id="r-sgc"></div>
+        </div>
+        <div class="super-item">
+          <div class="si-label">Salary Sacrifice</div>
+          <div class="si-val" id="r-ssSuper"></div>
+        </div>
+        <div class="super-item">
+          <div class="si-label">Total Super (to fund)</div>
+          <div class="si-val" id="r-totalSuper"></div>
+        </div>
+        <div class="super-item">
+          <div class="si-label">Contributions Tax (15%)</div>
+          <div class="si-val" id="r-superTax"></div>
+        </div>
+      </div>
+      <div class="cap-bar-wrap">
+        <div class="cap-bar-label">
+          <span>Concessional Contributions Cap</span>
+          <span id="capBarLabel"></span>
+        </div>
+        <div class="cap-bar-bg">
+          <div class="cap-bar-fill" id="capBarFill" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="super-item" id="div293SuperRow" style="margin-top:12px;display:none;">
+        <div class="si-label">Division 293 additional tax on super <span class="tag div293">Div 293</span></div>
+        <div class="si-val" id="r-div293Super" style="color:var(--rose)"></div>
+      </div>
+    </div>
+
+    <!-- Rates -->
+    <div class="card">
+      <div class="card-title">Tax Rates</div>
+      <div class="rate-pills">
+        <div class="rate-pill">
+          <div class="rp-label">Effective Tax Rate</div>
+          <div class="rp-val" id="r-effective">0%</div>
+        </div>
+        <div class="rate-pill">
+          <div class="rp-label">Marginal Tax Rate</div>
+          <div class="rp-val" id="r-marginal">0%</div>
+        </div>
+        <div class="rate-pill">
+          <div class="rp-label">All-in Rate (incl. HECS)</div>
+          <div class="rp-val" id="r-allin">0%</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /results -->
+
+  <p class="footnote">
+    Based on ATO 2025–26 individual income tax rates. Includes LITO, Medicare Levy, HECS/HELP, Division 293, and MLS where applicable.<br>
+    Super is calculated on base salary only. This is an estimate — consult a registered tax agent for advice.
+  </p>
+
+</div><!-- /container -->
+
+<script>
+// ─────────────────────────────────────────────────────────────────────────────
+// Constants
+// ─────────────────────────────────────────────────────────────────────────────
+const SGC_RATE            = 0.12;    // 2025–26
+const CONCESSIONAL_CAP    = 30000;
+const SUPER_TAX_RATE      = 0.15;
+const DIV293_THRESHOLD    = 250000;
+const DIV293_RATE         = 0.15;    // additional on super contributions
+const MEDICARE_RATE       = 0.02;
+const MEDICARE_THRESHOLD  = 27222;   // 2025–26
+const MEDICARE_SHADE_TOP  = 34028;   // = 27222 / 0.8 (where 10% shade-in = 2% full levy)
+
+// ─── Tax Brackets 2025–26 ────────────────────────────────────────────────────
+const RESIDENT_BRACKETS = [
+  { min:0,      max:18200,   base:0,     rate:0     },
+  { min:18201,  max:45000,   base:0,     rate:0.16  },
+  { min:45001,  max:135000,  base:4288,  rate:0.30  },
+  { min:135001, max:190000,  base:31288, rate:0.37  },
+  { min:190001, max:Infinity,base:51638, rate:0.45  },
+];
+const NON_RESIDENT_BRACKETS = [
+  { min:0,      max:135000,  base:0,     rate:0.30  },
+  { min:135001, max:190000,  base:40500, rate:0.37  },
+  { min:190001, max:Infinity,base:60850, rate:0.45  },
+];
+const WHM_BRACKETS = [
+  { min:0,      max:45000,   base:0,     rate:0.15  },
+  { min:45001,  max:135000,  base:6750,  rate:0.30  },
+  { min:135001, max:190000,  base:33750, rate:0.37  },
+  { min:190001, max:Infinity,base:54100, rate:0.45  },
+];
+
+// ─── HECS/HELP 2025–26 (new marginal system) ─────────────────────────────────
+// From 2025–26 repayments use a marginal system (on income above $67,000),
+// except above $179,285 where 10% applies to total income.
+// Source: ato.gov.au/tax-rates-and-codes/study-and-training-support-loans-rates-and-repayment-thresholds
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Calculation helpers
+// ─────────────────────────────────────────────────────────────────────────────
+function calcIncomeTax(income, brackets) {
+  if (income <= 0) return 0;
+  for (const b of brackets) {
+    if (income <= b.max) {
+      const over = income - b.min + (b.min > 0 ? 1 : 0);
+      return b.base + Math.max(0, over) * b.rate;
+    }
+  }
+  return 0;
+}
+
+function marginalRate(income, brackets) {
+  if (income <= 0) return 0;
+  for (const b of [...brackets].reverse()) {
+    if (income >= b.min) return b.rate;
+  }
+  return 0;
+}
+
+function calcLITO(income) {
+  if (income <= 37500) return 700;
+  if (income <= 45000) return Math.max(0, 700 - (income - 37500) * 0.05);
+  if (income <= 66667) return Math.max(0, 325 - (income - 45000) * 0.015);
+  return 0;
+}
+
+function calcMedicare(income) {
+  if (income <= MEDICARE_THRESHOLD) return 0;
+  if (income <= MEDICARE_SHADE_TOP) return (income - MEDICARE_THRESHOLD) * 0.10;
+  return income * MEDICARE_RATE;
+}
+
+function calcMLS(income) {
+  // 2025–26 thresholds (singles)
+  if (income <= 118000) return income * 0.010;
+  if (income <= 144000) return income * 0.0125;
+  return income * 0.015;
+}
+
+function calcHECS(repaymentIncome) {
+  // 2025–26 marginal system
+  if (repaymentIncome <= 67000)  return 0;
+  if (repaymentIncome <= 125000) return (repaymentIncome - 67000) * 0.15;
+  if (repaymentIncome <= 179285) return 8700 + (repaymentIncome - 125000) * 0.17;
+  return repaymentIncome * 0.10; // 10% of total income at top band
+}
+
+function calcDiv293(taxableIncome, concessionalContribs) {
+  const div293Income = taxableIncome + concessionalContribs;
+  if (div293Income <= DIV293_THRESHOLD) return 0;
+  const excess = div293Income - DIV293_THRESHOLD;
+  return Math.min(concessionalContribs, excess) * DIV293_RATE;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Formatting
+// ─────────────────────────────────────────────────────────────────────────────
+function fmt(n) {
+  if (n === 0) return '$0';
+  return '$' + Math.round(n).toLocaleString('en-AU');
+}
+function fmtPct(n) { return (n * 100).toFixed(1) + '%'; }
+function fmtFreq(annual, freq) {
+  const divisors = { annual:1, monthly:12, fortnightly:26, weekly:52 };
+  return fmt(annual / (divisors[freq] || 1));
+}
+const FREQ_LABELS = { annual:'per year', monthly:'per month', fortnightly:'per fortnight', weekly:'per week' };
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Donut chart
+// ─────────────────────────────────────────────────────────────────────────────
+function polarToXY(cx, cy, r, angleDeg) {
+  const rad = (angleDeg - 90) * Math.PI / 180;
+  return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+}
+
+function arcPath(cx, cy, r, startDeg, endDeg) {
+  if (endDeg - startDeg >= 360) endDeg = startDeg + 359.99;
+  const s = polarToXY(cx, cy, r, startDeg);
+  const e = polarToXY(cx, cy, r, endDeg);
+  const large = (endDeg - startDeg) > 180 ? 1 : 0;
+  return `M ${e.x.toFixed(2)} ${e.y.toFixed(2)} A ${r} ${r} 0 ${large} 0 ${s.x.toFixed(2)} ${s.y.toFixed(2)}`;
+}
+
+function drawDonut(segments) {
+  const svg = document.getElementById('donutSvg');
+  const legend = document.getElementById('donutLegend');
+  const cx = 100, cy = 100, r = 72, stroke = 28;
+  const total = segments.reduce((s, seg) => s + seg.value, 0);
+
+  svg.innerHTML = '';
+  legend.innerHTML = '';
+
+  if (total <= 0) {
+    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    circle.setAttribute('cx', cx); circle.setAttribute('cy', cy);
+    circle.setAttribute('r', r); circle.setAttribute('fill', 'none');
+    circle.setAttribute('stroke', '#e2e8f0'); circle.setAttribute('stroke-width', stroke);
+    svg.appendChild(circle);
+    return;
+  }
+
+  let startDeg = 0;
+  segments.forEach(seg => {
+    if (seg.value <= 0) return;
+    const endDeg = startDeg + (seg.value / total) * 360;
+
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', arcPath(cx, cy, r, startDeg, endDeg));
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', seg.color);
+    path.setAttribute('stroke-width', stroke);
+    path.setAttribute('stroke-linecap', 'butt');
+    svg.appendChild(path);
+
+    // Legend
+    const item = document.createElement('div');
+    item.className = 'legend-item';
+    const pct = ((seg.value / total) * 100).toFixed(1);
+    item.innerHTML = `<span class="legend-dot" style="background:${seg.color}"></span><span>${seg.label} <b>${pct}%</b></span>`;
+    legend.appendChild(item);
+
+    startDeg = endDeg;
+  });
+
+  // Center label
+  const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  text.setAttribute('x', cx); text.setAttribute('y', cy - 6);
+  text.setAttribute('text-anchor', 'middle'); text.setAttribute('font-size', '13');
+  text.setAttribute('fill', '#94a3b8'); text.setAttribute('font-family', 'sans-serif');
+  text.textContent = 'of gross';
+  svg.appendChild(text);
+
+  const pctTakeHome = total > 0 ? (segments.find(s => s.label === 'Take-Home')?.value || 0) / total * 100 : 0;
+  const pctText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  pctText.setAttribute('x', cx); pctText.setAttribute('y', cy + 14);
+  pctText.setAttribute('text-anchor', 'middle'); pctText.setAttribute('font-size', '22');
+  pctText.setAttribute('fill', '#e0e0e0'); pctText.setAttribute('font-weight', '800');
+  pctText.setAttribute('font-family', 'sans-serif');
+  pctText.textContent = pctTakeHome.toFixed(0) + '%';
+  svg.appendChild(pctText);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Alerts
+// ─────────────────────────────────────────────────────────────────────────────
+function renderAlerts(flags) {
+  const el = document.getElementById('alerts');
+  el.innerHTML = '';
+  flags.forEach(f => {
+    const d = document.createElement('div');
+    d.className = `alert ${f.type}`;
+    d.innerHTML = `<span class="alert-icon">${f.icon}</span><span>${f.msg}</span>`;
+    el.appendChild(d);
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Main calculate
+// ─────────────────────────────────────────────────────────────────────────────
+function calculate() {
+  const enteredSalary  = Math.max(0, parseDollar('income'));
+  const superInclusive = document.getElementById('superInclusiveToggle').checked;
+  const baseSalary     = superInclusive ? enteredSalary / (1 + SGC_RATE) : enteredSalary;
+  const bonusPct       = Math.max(0, Math.min(100, parseFloat(document.getElementById('bonusPct').value) || 0));
+  const bonus          = baseSalary * bonusPct / 100;
+  const otherIncome    = Math.max(0, parseDollar('otherIncome'));
+  const salarySacrifice= Math.max(0, parseDollar('salarySacrifice'));
+  const residency      = document.getElementById('residency').value;
+  const hasHECS        = document.getElementById('hecsToggle').checked;
+  const hecsBalance    = Math.max(0, parseDollar('hecsBalance'));
+  const noPrivateCover = document.getElementById('mlsToggle').checked;
+
+  const isResident = residency === 'resident';
+  const brackets = residency === 'nonresident' ? NON_RESIDENT_BRACKETS
+                 : residency === 'whm'         ? WHM_BRACKETS
+                 :                               RESIDENT_BRACKETS;
+
+  const grossIncome    = baseSalary + bonus + otherIncome;
+  const taxableIncome  = Math.max(0, grossIncome - salarySacrifice);
+
+  // Super — SGC applies to salary + bonus (OTE), not other income
+  const employerSGC          = (baseSalary + bonus) * SGC_RATE;
+  const concessionalContribs = Math.min(employerSGC + salarySacrifice, CONCESSIONAL_CAP);
+  const exceedsCap           = (employerSGC + salarySacrifice) > CONCESSIONAL_CAP;
+  const superTax             = concessionalContribs * SUPER_TAX_RATE;
+
+  // Income tax
+  const grossTax = calcIncomeTax(taxableIncome, brackets);
+  const lito     = isResident ? Math.min(calcLITO(taxableIncome), grossTax) : 0;
+  const netTax   = Math.max(0, grossTax - lito);
+
+  // Medicare
+  const medicare = isResident ? calcMedicare(taxableIncome) : 0;
+
+  // MLS — based on total income (including bonus, excluding salary sacrifice)
+  const mlsIncome = isResident && noPrivateCover ? taxableIncome : 0;
+  const mls       = (isResident && noPrivateCover && mlsIncome > 101000) ? calcMLS(mlsIncome) : 0;
+
+  // HECS — repayment income = taxable income + salary sacrifice (RESC)
+  const hecsRepaymentIncome = taxableIncome + salarySacrifice; // = grossIncome effectively
+  const hecsRepayment       = (hasHECS && isResident) ? calcHECS(hecsRepaymentIncome) : 0;
+
+  // Division 293
+  const div293 = isResident ? calcDiv293(taxableIncome, concessionalContribs) : 0;
+
+  // Totals
+  const totalTax    = netTax + medicare + mls + hecsRepayment + div293;
+  const netIncome   = Math.max(0, grossIncome - totalTax);
+  const taxExcludingHECS = netTax + medicare + mls + div293;
+  const effectiveRate    = grossIncome > 0 ? taxExcludingHECS / grossIncome : 0;
+  const allInRate        = grossIncome > 0 ? totalTax / grossIncome : 0;
+  const margRate      = marginalRate(taxableIncome, brackets);
+
+  // ── Cap warning ──
+  document.getElementById('capWarning').style.display = exceedsCap ? 'flex' : 'none';
+
+  // ── Alerts ──
+  const flags = [];
+  if (isResident && taxableIncome > DIV293_THRESHOLD - concessionalContribs && taxableIncome > 0) {
+    flags.push({ type:'red', icon:'🔴', msg:`<b>Division 293:</b> Your income + concessional super contributions exceed $250,000. An additional 15% tax (${fmt(div293)}) applies to the relevant super contributions.` });
+  }
+  if (isResident && noPrivateCover && mlsIncome > 101000) {
+    flags.push({ type:'orange', icon:'🟠', msg:`<b>Medicare Levy Surcharge:</b> You're liable for the MLS (${fmt(mls)}) because your income exceeds $101,000 and you have no private hospital cover.` });
+  }
+  if (hasHECS && hecsRepaymentIncome > 67000) {
+    // Describe the marginal rate band the taxpayer sits in
+    let hecsDesc;
+    if (hecsRepaymentIncome <= 125000)      hecsDesc = `15c per $1 above $67,000`;
+    else if (hecsRepaymentIncome <= 179285) hecsDesc = `$8,700 + 17c per $1 above $125,000`;
+    else                                    hecsDesc = `10% of total repayment income`;
+    flags.push({ type:'purple', icon:'🟣', msg:`<b>HECS/HELP:</b> Repayment of ${fmt(hecsRepayment)} applies (${hecsDesc})${hecsBalance > 0 && hecsRepayment > 0 ? `. At this rate your balance could be repaid in roughly <b>${Math.ceil(hecsBalance / hecsRepayment)} year(s)</b> (before indexation)` : ''}.` });
+  }
+  if (taxableIncome > 190000) {
+    flags.push({ type:'blue', icon:'ℹ️', msg:`You're in the top marginal tax bracket (45%). Salary sacrifice to super (up to the $30,000 concessional cap) may reduce your taxable income.` });
+  }
+  renderAlerts(flags);
+
+  // ── DOM updates ──
+  const freq = currentFreq;
+
+  set('r-takeHome',  fmtFreq(netIncome, freq));
+  set('r-takeHomeSub', `${fmt(netIncome / 26)} per fortnight · ${fmt(netIncome / 12)} per month`);
+
+  set('r-gross',          fmtFreq(grossIncome, freq));
+  set('r-totalTax',       fmtFreq(totalTax, freq));
+  set('r-effectiveSummary', fmtPct(effectiveRate));
+
+  // Update bonus dollar display above slider
+  const bonusDollarEl = document.getElementById('bonusDollarDisplay');
+  if (bonusDollarEl) bonusDollarEl.textContent = bonus > 0 ? fmt(bonus) : '$0';
+
+  // Update salary label to clarify base vs package
+  const salaryLabel = document.getElementById('r-salaryLabel');
+  if (salaryLabel) salaryLabel.textContent = superInclusive ? `Base Salary (of ${fmt(enteredSalary)} pkg)` : 'Base Salary';
+
+  set('r-salary',      fmt(baseSalary));
+  set('r-bonus',       fmt(bonus));
+  set('r-otherIncome', fmt(otherIncome));
+  set('r-ss',          salarySacrifice > 0 ? `−${fmt(salarySacrifice)}` : fmt(0));
+  set('r-taxable',   fmt(taxableIncome));
+  set('r-incomeTax', `−${fmt(netTax)}`);
+  set('r-lito',      lito > 0 ? `+${fmt(lito)}` : fmt(0));
+  set('r-medicare',  `−${fmt(medicare)}`);
+  set('r-mls',       `−${fmt(mls)}`);
+  set('r-hecs',      `−${fmt(hecsRepayment)}`);
+  set('r-div293',    `−${fmt(div293)}`);
+  set('r-net',       fmt(netIncome));
+
+  set('r-effective', fmtPct(effectiveRate));
+  set('r-marginal',  fmtPct(margRate));
+  set('r-allin',     fmtPct(allInRate));
+
+  // Super
+  set('r-sgc',        fmt(employerSGC));
+  set('r-ssSuper',    fmt(salarySacrifice));
+  set('r-totalSuper', fmt(employerSGC + salarySacrifice));
+  set('r-superTax',   `−${fmt(superTax)}`);
+  set('r-div293Super', fmt(div293));
+
+  // Cap bar
+  const capPct = Math.min(100, (concessionalContribs / CONCESSIONAL_CAP) * 100);
+  const capFill = document.getElementById('capBarFill');
+  capFill.style.width = capPct.toFixed(1) + '%';
+  capFill.className = 'cap-bar-fill' + (exceedsCap ? ' over' : '');
+  set('capBarLabel', `${fmt(concessionalContribs)} / ${fmt(CONCESSIONAL_CAP)}`);
+
+  // Div293 super row
+  const d293Row = document.getElementById('div293SuperRow');
+  d293Row.style.display = div293 > 0 ? 'block' : 'none';
+
+  // Row visibility
+  show('bonusRow',       bonus > 0);
+  show('otherIncomeRow', otherIncome > 0);
+  show('ssRow',          salarySacrifice > 0);
+  show('litoRow',    isResident);
+  show('medicareRow',isResident);
+  show('mlsRow',     mls > 0);
+  show('hecsRow',    hecsRepayment > 0);
+  show('div293Row',  div293 > 0);
+
+  // Donut chart
+  const segments = [
+    { label:'Take-Home',        value: netIncome,       color:'#e0e0e0' },
+    { label:'Income Tax',       value: netTax,          color:'#ef4444' },
+    { label:'Medicare Levy',    value: medicare,        color:'#f97316' },
+    { label:'MLS',              value: mls,             color:'#f59e0b' },
+    { label:'HECS Repayment',   value: hecsRepayment,   color:'#8b5cf6' },
+    { label:'Division 293',     value: div293,          color:'#f43f5e' },
+  ].filter(s => s.value > 0);
+  drawDonut(segments);
+
+  // Show results
+  document.getElementById('results').classList.remove('hidden');
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Utilities
+// ─────────────────────────────────────────────────────────────────────────────
+function set(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+function show(id, visible) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (visible) el.classList.remove('hidden');
+  else el.classList.add('hidden');
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// State & events
+// ─────────────────────────────────────────────────────────────────────────────
+let currentFreq = 'annual';
+let debounceTimer;
+
+function debouncedCalc() {
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(calculate, 80);
+}
+
+// Bonus % slider ↔ number input sync
+const bonusPctInput = document.getElementById('bonusPct');
+const bonusSlider   = document.getElementById('bonusSlider');
+
+bonusPctInput.addEventListener('input', () => {
+  const v = Math.min(100, Math.max(0, parseFloat(bonusPctInput.value) || 0));
+  bonusSlider.value = v;
+  debouncedCalc();
+});
+bonusSlider.addEventListener('input', () => {
+  bonusPctInput.value = bonusSlider.value;
+  debouncedCalc();
+});
+
+// Non-dollar inputs → recalculate
+['residency'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('input', debouncedCalc);
+});
+['hecsToggle','mlsToggle','superInclusiveToggle'].forEach(id => {
+  document.getElementById(id).addEventListener('change', () => {
+    if (id === 'hecsToggle') {
+      document.getElementById('hecsExtra').classList.toggle('open', document.getElementById('hecsToggle').checked);
+    }
+    debouncedCalc();
+  });
+});
+
+// Frequency tabs
+document.querySelectorAll('.freq-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.freq-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFreq = btn.dataset.freq;
+    document.getElementById('frequency').value = currentFreq;
+    debouncedCalc();
+  });
+});
+document.getElementById('frequency').addEventListener('change', e => {
+  currentFreq = e.target.value;
+  document.querySelectorAll('.freq-tab').forEach(b => {
+    b.classList.toggle('active', b.dataset.freq === currentFreq);
+  });
+  debouncedCalc();
+});
+
+// Enter key
+document.addEventListener('keydown', e => { if (e.key === 'Enter') calculate(); });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Dollar input formatting (live commas, cursor-aware)
+// ─────────────────────────────────────────────────────────────────────────────
+function parseDollar(id) {
+  const el = document.getElementById(id);
+  return parseFloat((el ? el.value : '').replace(/,/g, '')) || 0;
+}
+
+function attachDollarFormatter(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener('input', function () {
+    const cursorPos  = this.selectionStart;
+    const rawBefore  = this.value.slice(0, cursorPos).replace(/,/g, '');
+    const digits     = this.value.replace(/[^0-9]/g, '');
+    if (!digits) { this.value = ''; debouncedCalc(); return; }
+    const formatted  = parseInt(digits, 10).toLocaleString('en-AU');
+    this.value = formatted;
+    // Restore cursor by counting digit chars up to original position
+    let d = 0, newPos = 0;
+    for (let i = 0; i < formatted.length; i++) {
+      if (formatted[i] !== ',') d++;
+      if (d >= rawBefore.length) { newPos = i + 1; break; }
+    }
+    if (rawBefore.length === 0) newPos = 0;
+    this.setSelectionRange(newPos, newPos);
+    debouncedCalc();
+  });
+}
+
+['income', 'otherIncome', 'salarySacrifice', 'hecsBalance'].forEach(attachDollarFormatter);
+
+// Init with zero state
+drawDonut([]);
+</script>
+</body>
+</html>
